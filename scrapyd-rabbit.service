@@ -1,0 +1,16 @@
+[Unit]
+Description=Scrapyd - Rabbit Spider Orchestration
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=rabbit
+Group=rabbit
+WorkingDirectory=/opt/rabbit/scraper
+ExecStart=/opt/rabbit/venv/bin/scrapyd
+Restart=always
+RestartSec=5
+EnvironmentFile=/opt/rabbit/.env
+
+[Install]
+WantedBy=multi-user.target

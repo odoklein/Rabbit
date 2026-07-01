@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rabbit — Proxies</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+    <div class="sidebar__logo">
+        <div class="sidebar__logo-icon">🐇</div>
+        <span class="sidebar__logo-text">Rabbit</span>
+    </div>
+    <div class="sidebar__nav">
+        <a href="/" class="sidebar__link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Tableau de bord
+        </a>
+        <a href="/missions.html" class="sidebar__link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Missions
+        </a>
+        <a href="/resultats.html" class="sidebar__link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Résultats
+        </a>
+        <a href="/proxies.html" class="sidebar__link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Proxies
+        </a>
+        <a href="/parametres.html" class="sidebar__link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Paramètres
+        </a>
+    </div>
+    <div class="sidebar__footer">Rabbit v1.0</div>
+</nav>
+<div class="sidebar-overlay"></div>
+
+<!-- Main -->
+<main class="main">
+    <div class="topbar">
+        <button class="hamburger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 class="topbar__title">Proxies</h1>
+        <div class="topbar__actions"></div>
+    </div>
+
+    <div class="content">
+        <div class="card" style="max-width:600px;">
+            <div class="card__header">
+                <h2 class="card__title">Pool de proxies</h2>
+                <button class="btn btn--primary btn--sm" id="btn-test-proxy" onclick="loadProxyStatus()">
+                    Tester la connexion
+                </button>
+            </div>
+            <div class="card__body">
+                <div class="drawer__field">
+                    <div class="drawer__field-label">URL du pool</div>
+                    <div class="drawer__field-value" id="proxy-url" style="font-family:monospace;">Chargement...</div>
+                </div>
+                <div class="drawer__field">
+                    <div class="drawer__field-label">Statut</div>
+                    <div class="drawer__field-value" id="proxy-status">—</div>
+                </div>
+                <div class="drawer__field">
+                    <div class="drawer__field-label">Dernière vérification</div>
+                    <div class="drawer__field-value" id="proxy-checked">—</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="max-width:600px; margin-top:24px;">
+            <div class="card__header">
+                <h2 class="card__title">Configuration</h2>
+            </div>
+            <div class="card__body">
+                <p style="font-size:14px; color:var(--text-secondary); line-height:1.6;">
+                    Le proxy est configuré via la variable d'environnement <code>PROXY_POOL_URL</code>
+                    dans le fichier <code>.env</code> du serveur.
+                    <br><br>
+                    Format attendu : <code>http://user:pass@host:port</code>
+                    <br><br>
+                    La rotation est gérée automatiquement par le middleware Scrapy.
+                    Chaque requête utilise le proxy configuré, et en cas de blocage ou CAPTCHA,
+                    la requête est automatiquement réessayée.
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/proxies.js"></script>
+</body>
+</html>
