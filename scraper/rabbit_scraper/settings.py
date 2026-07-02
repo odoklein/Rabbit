@@ -51,6 +51,24 @@ PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT = _rt["timeout"] * 1000
 PLAYWRIGHT_MAX_CONTEXTS = max(2, _rt["concurrency"])
 PLAYWRIGHT_ABORT_REQUEST = None  # handled in-spider
 
+# Seed Google's SOCS consent cookie at CONTEXT creation so every page (search +
+# each place detail) skips the consent interstitial — not just the first request.
+import os as _os  # noqa: E402
+
+_SOCS = _os.environ.get("RABBIT_SOCS", "CAESHAgBEhIaAB")
+_SOCS_COOKIE = {
+    "name": "SOCS",
+    "value": _SOCS,
+    "domain": ".google.com",
+    "path": "/",
+    "secure": True,
+    "sameSite": "Lax",
+    "expires": -1,
+}
+PLAYWRIGHT_CONTEXTS = {
+    "default": {"storage_state": {"cookies": [_SOCS_COOKIE]}},
+}
+
 # ── Middlewares & pipelines ──────────────────────────────────────────────────
 DOWNLOADER_MIDDLEWARES = {
     "rabbit_scraper.middlewares.ProxyRotationMiddleware": 350,

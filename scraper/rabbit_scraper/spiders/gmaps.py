@@ -15,9 +15,13 @@ from urllib.parse import quote_plus
 
 import scrapy
 
-COORD_RE = re.compile(r"@(-?\d+\.\d+),(-?\d+\.\d+)")
+# Place-detail URLs carry coordinates as !3d<lat>!4d<lng>; the map viewport uses
+# @lat,lng. Prefer the former (it's the place's own location).
+COORD_BANG_RE = re.compile(r"!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)")
+COORD_AT_RE = re.compile(r"@(-?\d+\.\d+),(-?\d+\.\d+)")
 PLACE_ID_RE = re.compile(r"!1s(0x[0-9a-fA-F]+:0x[0-9a-fA-F]+)")
 EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}")
+POSTCODE_CITY_RE = re.compile(r"^\s*\d{3,6}\s+(.+)$")
 
 
 class GmapsSpider(scrapy.Spider):
@@ -59,6 +63,8 @@ class GmapsSpider(scrapy.Spider):
             callback=self.parse_results,
             errback=self.errback,
             dont_filter=True,
+            # The SOCS consent cookie is seeded at context creation (see
+            # settings.PLAYWRIGHT_CONTEXTS), so every page skips the interstitial.
             meta={
                 "playwright": True,
                 "playwright_include_page": True,
@@ -213,7 +219,11 @@ class GmapsSpider(scrapy.Spider):
     async def _extract_place(self, page, url) -> dict:
         async def text(sel):
             el = await page.query_selector(sel)
-            return (await el.inner_text()).strip() if el else None
+            if not el:
+                return None
+            # Collapse internal whitespace/newlines (icons render on their own line).
+            raw = await el.inner_text()
+            return " ".join(raw.split()) or None
 
         async def attr(sel, name):
             el = await page.query_selector(sel)
@@ -223,12 +233,15 @@ class GmapsSpider(scrapy.Spider):
         # data-item-id hooks are among the most stable in the Maps detail panel
         website = await attr('a[data-item-id="authority"]', "href")
         phone_raw = await attr('button[data-item-id^="phone"]', "data-item-id")
-        phone = phone_raw.split(":", 1)[1] if phone_raw and ":" in phone_raw else None
+        # data-item-id looks like "phone:tel:+49 30 ...": keep just the number.
+        phone = None
+        if phone_raw:
+            phone = phone_raw.split("tel:", 1)[-1].replace("phone:", "").strip() or None
         address = await text('button[data-item-id="address"]')
         category = await text('button[jsaction*="category"]') or await text(".DkEaL")
 
         rating, reviews = await self._rating(page)
-        coords = COORD_RE.search(url)
+        coords = COORD_BANG_RE.search(url) or COORD_AT_RE.search(url)
         pid = PLACE_ID_RE.search(url)
         opening = await self._opening_hours(page)
         city, country = self._city_country(address)
@@ -286,11 +299,34 @@ class GmapsSpider(scrapy.Spider):
 
     @staticmethod
     def _city_country(address: str | None):
+        """Best-effort city/country from a Maps address line.
+
+        Handles both "Street, 10719 Berlin, Germany" and the shorter
+        "Street, 10719 Berlin" (no country) forms.
+        """
         if not address:
             return None, None
         parts = [p.strip() for p in address.split(",") if p.strip()]
-        country = parts[-1] if parts else None
-        city = parts[-2] if len(parts) >= 2 else None
+        if not parts:
+            return None, None
+
+        country = None
+        # A trailing part with letters but no digits is the country.
+        if len(parts) >= 2 and any(c.isalpha() for c in parts[-1]) and not any(
+            c.isdigit() for c in parts[-1]
+        ):
+            country = parts[-1]
+            parts = parts[:-1]
+
+        city = None
+        # Prefer a "<postcode> <city>" part; strip the postcode.
+        for part in reversed(parts):
+            m = POSTCODE_CITY_RE.match(part)
+            if m:
+                city = m.group(1).strip()
+                break
+        if city is None and len(parts) >= 2:
+            city = parts[-1]  # fall back to the last non-street segment
         return city, country
 
     # ── website email enrichment ─────────────────────────────────────────────

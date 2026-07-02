@@ -63,6 +63,9 @@ class ProxyRotationMiddleware:
         if request.meta.get("playwright"):
             ctx = dict(request.meta.get("playwright_context_kwargs") or {})
             ctx["proxy"] = _playwright_proxy(proxy)
+            # Per-proxy contexts aren't the "default" context, so carry the SOCS
+            # consent cookie here too (skips Google's consent interstitial).
+            ctx.setdefault("storage_state", {"cookies": [_socs_cookie()]})
             request.meta["playwright_context_kwargs"] = ctx
             # unique context name per proxy so contexts aren't reused across IPs
             request.meta.setdefault("playwright_context", f"ctx-{abs(hash(proxy)) % 9999}")
@@ -112,6 +115,21 @@ class BlockDetectionMiddleware:
         if consent:
             logger.info("Consent interstitial encountered at %s", response.url)
         return response
+
+
+def _socs_cookie() -> dict:
+    """Google SOCS consent cookie (skips the consent interstitial)."""
+    import os
+
+    return {
+        "name": "SOCS",
+        "value": os.environ.get("RABBIT_SOCS", "CAESHAgBEhIaAB"),
+        "domain": ".google.com",
+        "path": "/",
+        "secure": True,
+        "sameSite": "Lax",
+        "expires": -1,
+    }
 
 
 def _playwright_proxy(proxy: str) -> dict:
