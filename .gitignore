@@ -17,3 +17,5 @@ caddy_data/
 caddy_config/
 pgdata/
 .DS_Store
+docker-compose.access.yml
+docker-compose.traefik.yml
