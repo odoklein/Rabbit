@@ -1,0 +1,9 @@
+.venv/
+.scrapyd/
+build/
+*.egg-info/
+project.egg-info/
+__pycache__/
+*.pyc
+tests/
+scrapyd.conf

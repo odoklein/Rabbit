@@ -1,0 +1,21 @@
+[Unit]
+Description=Rabbit Scrapyd (spider daemon)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rabbit
+Group=rabbit
+WorkingDirectory=/opt/rabbit/scraper
+EnvironmentFile=/opt/rabbit/.env
+# Scrapyd reads ./scrapyd.conf from the working directory.
+ExecStart=/opt/rabbit/scraper/.venv/bin/scrapyd
+Restart=always
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

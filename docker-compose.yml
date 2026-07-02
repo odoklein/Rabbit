@@ -1,0 +1,90 @@
+# Rabbit — Docker Compose stack.
+# Services: postgres, backend, frontend, caddy.
+# Scrapyd runs on the host via systemd (see systemd/rabbit-scrapyd.service).
+#
+# Security: only Caddy publishes 80/443 to the world. Postgres and the backend
+# bind to 127.0.0.1 so the host-side Scrapyd pipeline can reach Postgres while
+# the internet cannot. UFW (configured by deploy.sh) is the outer enforcement.
+
+name: rabbit
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Published to localhost only — reachable by host Scrapyd, not the internet.
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rabbit
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # host.docker.internal lets the backend reach host Scrapyd on 127.0.0.1:6800
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Bind to localhost only; Caddy proxies to it over the compose network.
+    ports:
+      - "127.0.0.1:8000:8000"
+    # Liveness only — hit /api/version (no external deps). /api/health is for
+    # monitoring and may be slow while a dependency (Scrapyd) is down.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8000/api/version').status==200 else sys.exit(1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - rabbit
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    networks:
+      - rabbit
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    env_file: .env
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - rabbit
+
+networks:
+  rabbit:
+    driver: bridge
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

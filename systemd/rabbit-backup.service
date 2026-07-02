@@ -1,0 +1,8 @@
+[Unit]
+Description=Rabbit daily PostgreSQL backup
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/rabbit/.env
+ExecStart=/opt/rabbit/scripts/backup.sh

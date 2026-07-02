@@ -1,0 +1,13 @@
+scrapy==2.12.0
+# Twisted 24.11+ removed _setAcceptableProtocols which Scrapy 2.12 still imports;
+# pin to the last compatible release.
+Twisted==24.10.0
+scrapy-playwright==0.0.43
+playwright==1.49.1
+scrapyd==1.5.0
+scrapyd-client==2.0.0
+# Scrapyd's runner imports pkg_resources (from setuptools), which is not bundled
+# with Python 3.12 — pin it explicitly.
+setuptools==75.6.0
+psycopg[binary]==3.2.3
+w3lib==2.2.1

@@ -1,0 +1,12 @@
+2026-07-01T17:48:36+0200 [-] Loading /opt/rabbit/scraper/.venv/lib/python3.12/site-packages/scrapyd/txapp.py...
+2026-07-01T17:48:36+0200 [scrapyd.basicauth#info] Basic authentication disabled as either `username` or `password` is unset
+2026-07-01T17:48:36+0200 [scrapyd.app#info] Scrapyd web console available at http://0.0.0.0:6800/
+2026-07-01T17:48:36+0200 [-] Loaded.
+2026-07-01T17:48:36+0200 [twisted.scripts._twistd_unix.UnixAppLogger#info] twistd 26.4.0 (/opt/rabbit/scraper/.venv/bin/python3 3.12.3) starting up.
+2026-07-01T17:48:36+0200 [twisted.scripts._twistd_unix.UnixAppLogger#info] reactor class: twisted.internet.epollreactor.EPollReactor.
+2026-07-01T17:48:36+0200 [-] Site starting on 6800
+2026-07-01T17:48:36+0200 [twisted.web.server.Site#info] Starting factory <twisted.web.server.Site object at 0x77d589b1bef0>
+2026-07-01T17:48:36+0200 [Launcher] Scrapyd 1.5.0 started: max_proc=12, runner='scrapyd.runner'
+2026-07-01T17:48:43+0200 [twisted.python.log#info] "127.0.0.1" - - [01/Jul/2026:15:48:42 +0000] "GET /daemonstatus.json HTTP/1.1" 200 87 "-" "curl/8.5.0"
+2026-07-01T17:48:58+0200 [twisted.python.log#info] "127.0.0.1" - - [01/Jul/2026:15:48:56 +0000] "POST /addversion.json HTTP/1.1" 200 104 "-" "python-requests/2.34.2"
+2026-07-01T17:48:59+0200 [twisted.python.log#info] "127.0.0.1" - - [01/Jul/2026:15:48:58 +0000] "GET /listspiders.json?project=rabbit HTTP/1.1" 200 66 "-" "curl/8.5.0"

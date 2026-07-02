@@ -1,0 +1,18 @@
+# Rabbit log rotation. Installed to /etc/logrotate.d/rabbit by deploy.sh.
+/opt/rabbit/scraper/.scrapyd/logs/*/*.log {
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}
+
+/opt/rabbit/backups/*.log {
+    monthly
+    rotate 6
+    compress
+    missingok
+    notifempty
+}

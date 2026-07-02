@@ -1,0 +1,48 @@
+# Rabbit reverse proxy.
+#
+# TLS modes (driven by deploy.sh via env):
+#   • No domain  → RABBIT_SITE_ADDRESS="<ip> localhost", CADDY_TLS=internal
+#                  (self-signed cert; browser warning; access via https://<ip>).
+#   • Domain set → RABBIT_SITE_ADDRESS=example.com, CADDY_TLS=you@example.com
+#                  (automatic Let's Encrypt).
+#
+# Basic Auth is an outer network gate; the app still enforces per-user JWT/RBAC.
+
+{
+	# Serve this name's cert when a client connects without SNI (e.g. by IP).
+	default_sni {$RABBIT_DEFAULT_SNI}
+}
+
+# Site address: "<ip> localhost" for IP/no-domain, or the domain for auto HTTPS.
+{$RABBIT_SITE_ADDRESS} {
+	# internal  → self-signed cert (IP / no domain)
+	# an email  → automatic Let's Encrypt using that ACME account email (domain mode)
+	tls {$CADDY_TLS}
+
+	encode gzip zstd
+
+	# Outer Basic Auth gate. Disabled automatically if BASIC_AUTH_HASH is empty
+	# (deploy.sh always generates one, so this is on by default).
+	@needs_auth not path /api/health /api/version
+	basic_auth @needs_auth {
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+	}
+
+	# API → FastAPI backend
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	# Everything else → React static frontend (nginx container)
+	handle {
+		reverse_proxy frontend:80
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
